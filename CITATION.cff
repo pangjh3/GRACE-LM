@@ -1,12 +1,14 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying GRACE-LM technical report when using this code."
 type: software
+license: Apache-2.0
 title: "GRACE-LM"
 authors:
   - family-names: Pang
     given-names: Jianhui
 preferred-citation:
   type: report
+  license: CC-BY-4.0
   title: "GRACE-LM: Learning to Read a Sparse KV Cache"
   authors:
     - family-names: Pang

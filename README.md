@@ -106,4 +106,7 @@ This release includes reference code for training, cached decoding, the main 4,0
 }
 ```
 
-New code is licensed under [MIT](LICENSE). Adapted files retain [Apache-2.0](LICENSE-APACHE-2.0). See [NOTICE](NOTICE.md) for attribution and the scope of each license.
+## Licenses
+
+- The GRACE-LM code is licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE.md) for attribution and details of the adapted files.
+- The [Part I technical report](paper/GRACE-LM-Part-I.pdf) by Jianhui Pang is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

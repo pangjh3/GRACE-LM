@@ -72,4 +72,7 @@ python -m grace_lm.evaluate runs/rotate/final --task a1 \
 
 ## 引用与许可
 
-引用请见 [CITATION.cff](CITATION.cff) 或[英文主页的 BibTeX](README.md#citation)。新写代码使用 [MIT](LICENSE) 许可，改编文件保留 [Apache-2.0](LICENSE-APACHE-2.0) 许可。具体范围见 [NOTICE](NOTICE.md)。
+引用请见 [CITATION.cff](CITATION.cff) 或[英文主页的 BibTeX](README.md#citation)。
+
+- GRACE-LM 代码采用 [Apache-2.0](LICENSE) 许可。原作者署名和改编说明见 [NOTICE](NOTICE.md)。
+- Jianhui Pang 撰写的[第一部分技术报告](paper/GRACE-LM-Part-I.pdf)采用[知识共享署名 4.0 国际许可协议（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/)。
