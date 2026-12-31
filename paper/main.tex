@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{pjh}
+\input{naming}
+\usepackage{xurl}
+\usepackage[style=numeric-comp,backend=biber,sorting=none,maxbibnames=3,minbibnames=1,giveninits=true,isbn=false]{biblatex}
+\addbibresource{refs.bib}
+\DeclareFieldFormat{doi}{\href{https://doi.org/#1}{\textcolor{teal}{\textsf{doi:\,}\nolinkurl{#1}}}}
+\DeclareFieldFormat{url}{\url{#1}}
+\DeclareFieldFormat{title}{#1}
+\DeclareFieldFormat[inproceedings]{title}{#1}
+\renewbibmacro{in:}{}
+\renewcommand{\bibfont}{\fontsize{9.2}{10.7}\selectfont}
+\setlength{\bibitemsep}{.8pt}
+\hypersetup{pdftitle={\seriesname\space / \shorttitle},pdfauthor={Jianhui Pang},pdfsubject={\fullexpansion},pdfkeywords={\seriesname, AnLLM, Temporal Sparse Attention, KV cache, continued pretraining, fact retrieval}}
+\newcommand{\crosshead}{\toprule
+& \multicolumn{2}{c}{Reference} & \multicolumn{3}{c}{32 remote positions} & \multicolumn{2}{c}{128 remote positions}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Training checkpoint & Dense & Recent & Static & Random & Rotate & Random & Rotate\\\midrule}
+\begin{document}
+\renewcommand{\running}{TEMPORAL SPARSE ATTENTION \quad / \quad PART I}
+\pdfbookmark[1]{\seriesname}{start}
+\begin{minipage}[c]{.68\linewidth}
+{\heavy\fontsize{46}{49}\selectfont\color{ink}\seriesname\par}
+\end{minipage}\hfill
+\begin{tikzpicture}[x=1mm,y=1mm,baseline=6mm]
+\foreach \i in {0,...,4}{
+\foreach \j in {0,...,12}{
+\pgfmathtruncatemacro{\v}{mod(\i*3+\j*5,13)}
+\ifnum\v<3 \def\clr{teal}\else\def\clr{rule!65}\fi
+\ifnum\v=0 \def\clr{gold}\fi
+\fill[\clr] (3.6*\j,-3.6*\i+14.4) rectangle ++(2.95,2.95);}}
+\end{tikzpicture}\par
+{\sffamily\fontsize{15}{18}\selectfont\color{ink}\let\initialletter\namehighlight\fullexpansion\par}
+\vspace{6pt}
+{\display\fontsize{24.5}{28}\selectfont\color{teal}\shorttitle\par}
+{\sffamily\fontsize{14}{17}\selectfont\color{slate}Language Modeling and Fact Retrieval after Continued Pretraining\par}
+\vspace{6pt}
+{\display\large Jianhui Pang\hfill\badge{TECHNICAL REPORT \quad / \quad DECEMBER 2026}}\par
+\vspace{5pt}\narrowline\vspace{3pt}
+\badge{ABSTRACT}\par
+A decoder can visit different parts of its history over time even when each query reads only a few positions. Can it learn to use this changing view? We study \emph{Temporal Sparse Attention} with two \model checkpoints. Starting from SmolLM2-135M, we continue pretraining each on the same 50 million tokens. RandomKV samples remote positions independently at each step. RotateKV samples without replacement within a cycle. Both leave the full history available for later queries. We test each checkpoint under both policies. With a local window of 64 and 32 remote reads per key--value head, the four combinations yield perplexities of 20.519--20.555 on the final 512 tokens of 4,096-token documents. The original model scores 122.001--123.190. Training on a fixed subset yields 21.582--21.598. Does this improvement extend to facts that determine a specific answer? On 200 question pairs under RotateKV with 32 reads, both checkpoints score 31.25\% in four-choice ranking. In greedy free generation, the Random and Rotate checkpoints score 1.42\% and 1.50\% on normalized Exact Match, compared with 1.75\% each using recent context alone. Remote reads improve document prediction, and the gains transfer across sampling policies. Those reads yield no clear improvement in generating the requested fact.
+\fig{opening}{fig:first}{\textbf{Document prediction, candidate ranking and free generation at length 4,096.} Rows fix the checkpoint. Columns give the inference policy. RandomKV and RotateKV read 32 remote positions per head. Recent reads none. Left, suffix perplexity on 128 documents. Center, four-choice accuracy on 200 question pairs, with ticks at 25\% chance. Right, greedy Exact Match and raw counts on the same pairs. RotateKV uses three seeds per prompt. Recent yields one score per prompt.}
+\vfill
+{\smfont\textcolor{slate}{\textbf{Keywords}\quad temporal sparse attention\quad KV cache\quad continued pretraining\quad fact retrieval\quad long context}}
+\input{body}
+\input{back}
+\end{document}

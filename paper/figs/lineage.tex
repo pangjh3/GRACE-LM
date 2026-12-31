@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={inner sep=0pt,font=\smfont,text=ink}]
+\fill[fog] (0,0) rectangle (161,45);
+\draw[rule] (80,5)--(80,40);
+\foreach \x/\a/\b in {5/{AnLLM \enspace\textcolor{slate}{2024}}/{A designated anchor per segment},85/{\seriesname \enspace\textcolor{teal}{Part I}}/{A changing subset of ordinary positions}}{
+ \node[anchor=west,font=\display\large] at (\x,38) {\a};
+ \node[anchor=west] at (\x,31) {\b};
+ \foreach \i in {0,...,9}{\fill[rule] (\x+5.3*\i,19) rectangle ++(4,4);}
+ \fill[ink] (\x+63,19) rectangle ++(4,4);
+ \node[anchor=west,text=slate] at (\x,6) {Earlier positions};
+ \node[text=slate] at (\x+65,6) {Query};
+}
+\foreach \i in {4,9}{
+ \fill[teal] (5+5.3*\i,19) rectangle ++(4,4);
+ \foreach \j in {1,...,4}{\draw[slate!75,thin] (7+5.3*\i-5.3*\j,23.6) to[bend left=15] (7+5.3*\i,23.6);}
+ \draw[teal,semithick,-{Stealth[length=1.5mm]}] (7+5.3*\i,18.5) to[bend right=18] (70,18.5);
+}
+\foreach \i in {1,3,6,8}{
+ \fill[teal] (85+5.3*\i,19) rectangle ++(4,4);
+ \draw[teal,semithick,-{Stealth[length=1.3mm]}] (87+5.3*\i,18.5) to[bend right=15] (150,18.5);
+}
+\end{tikzpicture}

@@ -1,0 +1,9 @@
+# Python 3.11+ with a local C++17 toolchain for the native sampler.
+torch>=2.6,<3
+transformers>=5.0,<6
+tokenizers>=0.22,<1
+numpy>=2.0,<3
+huggingface-hub>=1.0,<2
+safetensors>=0.5,<1
+pyarrow>=19
+pytest>=8,<10

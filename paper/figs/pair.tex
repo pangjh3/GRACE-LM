@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1mm,y=1mm,font=\smfont,every node/.style={inner sep=0pt}]
+\fill[fog] (0,0) rectangle (161,41);
+\node[anchor=west,text=slate] at (5,34){\badge{EVIDENCE}};
+\node[anchor=west,text=slate] at (74,34){\badge{SAME QUESTION}};
+\node[anchor=west,text=slate] at (133,34){\badge{TARGET}};
+\foreach \y/\v/\c/\t in {24/green/teal/green,13/blue/red/blue}{
+\node[anchor=west] at (5,\y){Mary's favorite color is \textcolor{\c}{\textbf{\v}}.};
+\draw[\c,semithick,-{Stealth}] (57,\y)--(70,\y);
+\node[anchor=west] at (74,\y){What is Mary's favorite color?};
+\node[anchor=west,text=\c,font=\display] at (133,\y){\t};}
+\node[anchor=west,text=slate] at (5,4){For scoring only\quad green\quad blue\quad black\quad pink};
+\end{tikzpicture}

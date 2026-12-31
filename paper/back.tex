@@ -1,0 +1,47 @@
+\clearpage
+\renewcommand{\running}{APPENDIX \quad / \quad REPRODUCIBILITY}
+\pdfbookmark[1]{Reproduction notes}{notes}
+{\display\fontsize{23}{26}\selectfont\color{ink}\textcolor{teal}{A}\quad Reproduction notes\par}
+\begingroup\fontsize{10}{12.5}\selectfont\setlength{\parskip}{3pt}\minor{Training and inference}
+The starting checkpoint is \href{https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2}{HuggingFaceTB/SmolLM2-135M}, revision \texttt{93efa2f097d5}. It has 134,515,008 parameters with tied embeddings. The supplement records the weight digest. We use seed 42 and the settings in Table~\ref{tab:run}. We reserve 32 validation crops and 128 A1 test crops. A2 uses distinct sources or documents, with a sampled 32-token overlap filter against earlier crops.
+
+\begin{reporttable}{tab:run}{\textbf{Shared continuation settings.} A step accumulates eight single-document microbatches.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Original text & $1{,}526\times8\times4{,}096=50{,}003{,}968$ tokens\\
+Corpus per update & 4 FinePDFs-Edu (eng\_Latn) + 4 FineWeb-Edu (sample-10BT)\\
+Optimizer & AdamW~\cite{adamw}, $\beta=(0.9,0.95)$, decay 0.1, gradient norm cap 1.0\\
+Learning rate & Peak $2\times10^{-5}$, 3\% warm-up, cosine decay to 10\% of peak\\
+Arithmetic & FP32 weights, BF16 autocast during training, FP16 for A1/A2 and retrieval\\
+Evaluation draws & 101, 102 and 103, shared by question or document across checkpoints\\
+\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+\minor{Targets and aggregation}
+All next-token labels contribute to training. Matched evaluations exclude the same non-text vocabulary entry for every checkpoint. A1 scores the last 512 targets of each suffix crop. A2 fixes the final 1,024 targets across lengths. Short benchmarks use at most 2,048 tokens. We divide each option's log likelihood by its character count after stripping one leading space.
+
+Each of five families contains 30 calibration and 100 test questions. The three excluded families test multiple facts, key lookup and value updates. For the natural family we use SQuAD v1.1 training passages with a single occurrence of a city or country and substitute a different entity of the same type. Substitutions were not individually checked for ambiguity. Test lengths are 1,024, 4,096 and 7,680. The evidence ends outside the recent window. Ranking gives half credit for a tie at the maximum. At 4,096 tokens, Dense and Recent yield one EM score per prompt and RotateKV-32 yields three. We average these scores within prompts before resampling pairs.
+
+\minor{Interpreting the diagnostics}
+The two-choice test has 200 items each for associations, entities, attributes, numbers, strings and semantic clues. We sum candidate token log probabilities. The final-query test uses 40 pairs per calibrated family. Pair scores multiply the two per-version credits before averaging. We resample the pair together. The primary contrasts retain \rotmodel as the reference, with Holm adjustment over four comparisons per outcome. Cross-policy ranges are descriptive.
+\endgroup
+\vspace{7pt}\narrowline\vspace{3pt}
+\input{abstract-zh}
+\clearpage
+\renewcommand{\running}{REFERENCES \quad / \quad RESEARCH RECORD}
+\pdfbookmark[1]{References}{refs}
+{\display\fontsize{22}{24}\selectfont\color{ink}References\par}
+\begingroup\raggedright\printbibliography[heading=none]\endgroup
+\minor{Research record}
+\begingroup\fontsize{9.8}{12}\selectfont\setlength{\parskip}{2pt}
+\lead{Data.} The supplement includes aggregates, contrasts, settings and plotting code. We omit weights and texts. A2 draws on \href{https://www.gutenberg.org/}{Project Gutenberg} and \href{https://en.wikipedia.org/}{English Wikipedia}.
+
+\lead{Ethics.} No new human-subject data were collected. Edited facts may be false.
+
+\lead{Author contributions (CRediT).} Jianhui Pang, conceptualization and methodology.
+
+\lead{Funding.} This work received no external funding.\quad \lead{Competing interests.} The author declares none.
+
+\lead{AI assistance.} OpenAI Codex assisted with code, analysis, text, figures and typesetting.
+\endgroup

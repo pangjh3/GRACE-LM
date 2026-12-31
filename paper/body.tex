@@ -1,0 +1,196 @@
+\chapterpage{INTRODUCTION}{From anchors to sparse reads}{A model can use the past to continue a passage and still miss the one fact that determines an answer.}
+
+A passage explains how a city got its name. Topic, syntax and nearby phrases help a model predict many of the words that follow. Ask for the city's former name, however, and only one fact determines the answer. When we restrict access to the past, which of these abilities does continued pretraining recover?
+
+In our earlier work on AnLLM~\cite{anllm}, we trained a model to collect information at designated anchor tokens. A later segment could read those anchors while the inference procedure discarded other states from completed segments. This design raises a more general question. How much information remains useful when we change the positions that a later query can read?
+
+\fig{lineage}{fig:lineage}{\textbf{Two ways to train for restricted access.} AnLLM concentrates information at designated positions. In \seriesname{}, ordinary positions can supply context to a later query. Both RandomKV and RotateKV change the selected subset over time. The illustration shows one query and omits local reads.}
+
+In this paper, we build on AnLLM by training a decoder to read a changing subset of its history under a fixed per-step budget. We call the family \seriesname{}. GRACE stands for \emph{\fullexpansion}. Each query reads a recent window and a small subset of earlier positions. The full history remains addressable, so a position skipped now can serve a later query. We use \emph{Temporal Sparse Attention} as a working name for this approach.
+
+\minor{Two ways to revisit the past}
+We train two versions of \model. \ranmodel draws a fresh subset at each step. \rotmodel draws from positions left in the current cycle. The checkpoint names identify the training policies. We test each checkpoint under both policies to learn how much the order of reads matters.
+
+Figure~\ref{fig:first} shows that both checkpoints retain their perplexity gains when we switch policies at inference. Both also improve over a checkpoint trained on a fixed subset.
+
+Average perplexity can obscure the few tokens that require distant context~\cite{longppl}. Retrieval also depends on evidence location and question type~\cite{lost,ruler}. Wen et al.~\cite{wen} found that pruned models could select a correct option yet fail to produce it. We examine this distinction under sparse access. We change one fact, repeat the question and score both ranking and free generation. Under RotateKV with 32 reads, neither checkpoint generates both answers correctly for any pair.
+
+\chapterpage{ACCESS POLICY}{A fixed budget for each query}{A fixed number of reads can revisit the same subset or expose new positions.}
+\label{sec:policy}
+
+We index positions from zero. The first $P=512$ tokens use causal dense attention. A query at $t\geq P$ reads a local window $L_t$ of at most $w=64$ positions, including itself. The prefix joins the remote pool $H_t$ as soon as sparse access starts. Each layer and KV head selects a set $S_{t,h}$ of $b$ remote positions, where $h$ indexes the layer--head pair.
+\begin{align}
+ L_t &= \{\max(P,t-w+1),\ldots,t\},\quad H_t=\{0,\ldots,t\}\setminus L_t ,\\
+ V_{t,h} &= L_t\cup S_{t,h}, \qquad S_{t,h}\subseteq H_t,\quad |S_{t,h}|=b .
+\end{align}
+Only positions in $V_{t,h}$ enter the attention softmax. At $t=512$, the local set contains just the current position. Once the window fills, $b=32$ gives 96 visible positions per KV head. Original position indices are preserved throughout.
+
+\fig{masks}{fig:mask}{\textbf{Three access patterns with the same first draw.} Rows are successive queries over 12 remote positions. Given three reads per query, Static, RandomKV and RotateKV visit 3, 9 and 12 distinct positions in this example. The pool stays fixed for illustration.}
+
+\lead{RandomKV} draws a uniform subset of $b$ distinct positions independently at each step. A position can reappear on the next step. \lead{RotateKV} uses cyclic sampling. It draws without replacement until the cycle ends. Positions leaving the local window join the pool and the current cycle. If a draw crosses a cycle boundary, we finish the old cycle and exclude duplicates while filling the draw from the new one. The \lead{Static} control reuses the first subset (Figure~\ref{fig:mask}).
+
+\minor{Related work on sparse access}
+BigBird combines random, local and global connections~\cite{bigbird}. StreamingLLM retains initial and recent states~\cite{sink}. MagicPIG samples keys by hashing~\cite{magicpig}. MoBA and Native Sparse Attention select blocks by content~\cite{moba,nsa}. Random Attention keeps the prompt and randomly evicts states from the reasoning trace~\cite{randomattn}. RandomKV samples from all remote states. A skipped position remains eligible on the next step.
+
+Aquino-Michaels~\cite{routing} finds that a small transformer can adapt to frozen random gates, narrowing the benefit of learning a gate. We test whether adaptation transfers across sampling rules and whether visiting a fact helps the model use it.
+
+\lead{What the budget counts.} The compression method GRACE prunes KV channels~\cite{channelgrace}. GraceKV allocates storage across layers, heads and slots~\cite{gracekv}. \seriesname{} limits reads per query. Here RotateKV cycles through positions. Its namesake rotates features for quantization~\cite{rotatekv}.
+
+\chapterpage{EXPERIMENTAL DESIGN}{Separating training from access}{We change one schedule during continued pretraining and replay common draws at evaluation.}
+\label{sec:protocol}
+All five checkpoints in Table~\ref{tab:design} share the SmolLM2-135M architecture~\cite{smol}. Its 30 layers each have three KV heads and nine query heads. Three query heads share one KV head~\cite{gqa}. We draw independently for the 90 layer--KV-head pairs unless we explicitly tie their masks. The same position may therefore appear in several heads at once.
+
+\begin{reporttable}{tab:design}{\textbf{Training policies for five checkpoints.} All four continuations start from Base, see the same 12,208 crops in order and use the final update. Both \seriesname{} policies change the subset under the same fixed budget.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Checkpoint & Training policy & Access to remote positions\\\midrule
+Base & Original model & Full causal attention\\
+Dense-CPT & Dense & Full causal attention\\
+Static-CPT & Static 128 & Same subset of the prefix\\
+\brow\textbf{\ranmodel} & RandomKV 128 & Independent draws across steps\\
+\brow\textbf{\rotmodel} & RotateKV 128 & No repeats within each cycle\\\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+\lead{Continued pretraining (CPT).} Each update uses four English documents from FineWeb-Edu and four from FinePDFs-Edu~\cite{fineweb,pdfedu}. We deduplicate and split documents before taking one 4,096-token crop per document. We train all parameters for 1,526 updates on next-token prediction. All sparse runs use $b=128$.
+
+\minor{Two outcomes at the same context length}
+\lead{Document prediction.} Set A1 contains 128 held-out documents from the training sources. We score the last 512 tokens of each 4,096-token crop. A2 contains 96 additional passages, 32 each from FineWeb-Edu, Project Gutenberg and English Wikipedia. We compare the same final 1,024 targets with 4,096 or 8,192 tokens of total input. For each condition we exponentiate the mean per-token negative log likelihood (NLL), averaging seeds within documents first.
+
+\lead{Fact retrieval.} We calibrate five question families on 30 examples each. At length 4,096 we require dense Base to reach 45\% four-choice accuracy and gain at least 10 points over a control with unrelated text in place of the evidence. Two families pass, single facts and natural questions adapted from SQuAD~\cite{squad}. We hold out 100 questions per family and vary one fact in each (Section~\ref{sec:retrieve}).
+
+\lead{Free generation.} We apply the same vocabulary filter to all five checkpoints and decode greedily until a newline, end of sequence or 16 tokens. Exact Match (EM) compares the first line with the gold answer after lowercasing both and joining runs of word characters with single spaces. For a target of \emph{green}, “Green.” matches and “It is green.” fails. EM therefore reflects both retrieval and answer format. We report EM at length 4,096 for Dense, Recent and RotateKV with 32 reads. For RandomKV inference we have ranking scores only.
+
+\lead{Uncertainty.} We average over three shared seeds for stochastic schedules. We resample paired documents or questions within sources or tasks 5,000 times. The 95\% intervals reflect evaluation uncertainty for one training run per policy.
+
+\chapterpage{TRAINING TRANSFER}{What carries over to a new schedule?}{Both \seriesname{} checkpoints retain their prediction gains when we change how they sample the past at inference.}
+
+In Table~\ref{tab:matrix}, each row fixes the weights and each column fixes the inference policy. The last two rows and the Random and Rotate columns form the central comparison. Testing at 32 remote positions reduces the training budget by a factor of four. We also test both policies at the original budget of 128.
+
+\begin{reporttable}{tab:matrix}{\textbf{Suffix perplexity on 128 A1 documents of length 4,096.} Lower is better. Recent uses only the local window after the dense prefix. Random and Rotate denote RandomKV and RotateKV at inference.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\crosshead
+\tabfile{cross}
+\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+\minor{Holding inference fixed}
+With RotateKV at 32 positions, Base scores 122.00 and Dense-CPT scores 123.40. Continuing on the same 50 million tokens brings perplexity to 20.52 for \ranmodel and 20.53 for \rotmodel. Relative to Base, the latter saves 1.782 nats per token (95\% interval 1.727 to 1.840). The difference in NLL between the Rotate and Random checkpoints is $+0.00031$ nats per token ($-0.00004$ to $0.00065$).
+
+How much of this improvement requires changing the subset? Static-CPT already reaches 21.58 under RotateKV and 21.60 under RandomKV. Training with a restricted view accounts for much of the improvement over Base. Allowing the subset to change in training brings a further reduction of about one perplexity point under either policy.
+
+\minor{Holding training fixed}
+For \ranmodel and \rotmodel, moving from Static to RotateKV at budget 32 saves 0.0531 and 0.0540 nats per token. Static also excludes every token after the prefix from its remote reads. RandomKV lets those tokens enter the sample. Switching from RandomKV to RotateKV saves only 0.00135 and 0.00141 nats per token, respectively. Both paired intervals include zero.
+
+\lead{The cost under dense attention.} Dense-CPT reaches 12.67 perplexity with dense access. The two \seriesname{} checkpoints reach 15.48 and 15.45. Which checkpoint to use therefore depends on the intended access budget.
+
+\note{Does matching the policies help?}{The NLL saving from switching inference to RotateKV is 0.00006 nats per token larger after RotateKV training than after RandomKV training (95\% interval $-0.00017$ to $0.00032$). The extra benefit of matching the training policy remains uncertain.}
+
+\chapterpage{REMOTE CONTEXT}{The value of a remote read}{When the weights stay fixed, even a small remote budget lowers prediction loss beyond the recent window.}
+
+With only recent context, \ranmodel and \rotmodel reach perplexities of 24.53 and 24.56, compared with 140.74 for Base (Table~\ref{tab:matrix}). Much of the adaptation therefore survives when we disable remote access. What do the distant positions contribute? For each checkpoint, we restore remote reads and score the same targets.
+
+\fig{savings}{fig:savings}{\textbf{NLL saved relative to Recent, in nats per token.} We hold the inference policy fixed at RotateKV for both checkpoints. Circles and squares denote 32 and 128 remote reads. Lines show paired 95\% intervals. The two shorter A1 tests use 32 reads only.}
+
+\begin{reporttable}{tab:long}{\textbf{Perplexity when the inference policy matches training.} Each row compares one checkpoint against its own Recent baseline. The last two columns show percentage reductions from Recent.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Set / length & Checkpoint & Recent & 32 & 128 & Gain at 32 & Gain at 128\\\midrule
+\tabfile{long}
+\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+\lead{Remote reads help with either policy.} At 4,096 tokens on A1, restoring 32 reads under the training policy reduces perplexity by 16.2\% for \ranmodel and 16.4\% for \rotmodel (Table~\ref{tab:long}). At 128 reads, the reductions exceed 26\%. We also see gains for both checkpoints under a common inference policy (Figure~\ref{fig:savings}).
+
+On A2 we keep the last 1,024 targets fixed. Extending the input from 4,096 to 8,192 tokens leaves Recent near 21.03 for both checkpoints. A budget of 32 still reduces perplexity by about 11\% at twice the training length. A larger pool makes any one location harder to sample, and the targets move to later positions. The comparison leaves both explanations open.
+
+\chapterpage{FACT RETRIEVAL}{When the answer must change}{How often can a model generate the correct answer on the same prompts?}
+\label{sec:retrieve}
+
+Each of 200 questions has two versions with different answers (Figure~\ref{fig:pair}). We rank four one-token candidates by next-token probability and generate freely from the same prompt. Candidates appear only in scoring. A control replaces the evidence with unrelated text of equal length.
+
+\fig{pair}{fig:pair}{\textbf{Illustrative pair.} A model that always prefers green gets one version right. Answering both correctly requires changing its prediction when the evidence changes.}
+
+\begin{reporttable}{tab:answers}{\textbf{Ranking and free generation at length 4,096.} Both scores average over the same 400 prompts. S, Rnd and Rot denote Static, RandomKV and RotateKV with the indicated remote budget. Chance is 25\% for ranking.}
+\setlength{\tabcolsep}{2.35pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{7}{c}{Four-choice accuracy (\%)}&\multicolumn{3}{c}{\hcell{Greedy Exact Match (\%)}}\\
+\cmidrule(lr){2-8}\cmidrule(lr){9-11}
+Checkpoint & Dense & Recent & S32 & Rnd32 & Rot32 & Rnd128 & Rot128 & Dense & Recent & Rot32\\\midrule
+\tabfile{retrieval}
+\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+\lead{Ranking.} Under RotateKV at budget 32, the two \seriesname{} checkpoints score 31.25\%, up 1.29 points over Base (Table~\ref{tab:answers}). For \rotmodel the paired 95\% interval is $[-2.00,4.58]$. Replacing the evidence leaves \ranmodel at 31.33\% and \rotmodel at 31.13\%. Neither ranks the correct answer first on both versions of any pair.
+
+\minor{What changes when the model generates the answer?}
+With dense access, Base generates 180 exact matches in 400 prompts. The Random and Rotate checkpoints generate only 14 and 18, despite ranking accuracies of 46.88\% and 47.63\%. Under RotateKV at budget 32, they produce 17 and 18 matches in 1,200 trials each (400 prompts, three seeds). A single match separates the two policies.
+
+With recent context alone, both checkpoints score 1.75\% EM. Adding 32 cyclic reads changes EM by $-0.33$ points for \ranmodel (95\% interval $-0.92$ to $0.00$) and $-0.25$ for \rotmodel ($-0.83$ to $0.17$). No checkpoint generates both answers correctly for any pair under this schedule. With dense access, Base does so for 79 of 200 pairs. The remote reads that lower perplexity yield no clear gain in exact answers here.
+
+\chapterpage{INDIRECT INFORMATION}{What remains after masking the fact?}{A later token can carry information about an earlier sentence. How often does that information change an answer?}
+
+We use a separate synthetic test with a 512-token document, a question and two equal-length candidate answers. The document contains one target fact among distractors. We first encode the entire document with dense causal attention, then prevent every query and candidate position from attending directly to the target span. Later document states remain available (Figure~\ref{fig:path}).
+
+\fig{path}{fig:path}{\textbf{Restricting the query after encoding.} The solid arrows show an available indirect path. In the control we replace the fact before encoding and block the same coordinates at query time.}
+
+For the control we replace the fact by unrelated tokens of the same length and encode the edited document afresh. The query can read the same positions in both conditions. States before the span cannot depend on its contents under causal attention. A prediction change must therefore involve accessible states after the span.
+
+\fig{indirect}{fig:indirect}{\textbf{Two-choice accuracy gain after masking the target span.} Each point subtracts accuracy for the masked replacement from accuracy for the masked original, over 1,200 test items. Bars show paired 95\% intervals. Each checkpoint receives dense document encoding in this diagnostic.}
+
+After masking, \ranmodel scores 54.46\% with the original fact and 49.71\% with the replacement. The corresponding scores for \rotmodel are 53.58\% and 49.54\%. These gains of 4.75 and 4.04 points show that later states retain some answer-relevant information (Figure~\ref{fig:indirect}). Static-CPT also shows this effect.
+
+How much can the indirect path recover? With the fact visible, \ranmodel and \rotmodel answer both versions correctly in 86.17\% and 86.33\% of pairs. Masking reduces those rates to 9.42\% and 8.25\%. Dense document encoding gives this route more opportunities than the sparse encoding used in our long-document tests.
+
+\chapterpage{COVERAGE AND USE}{Reading a position and using its value}{Does access to a fact during the question help the model choose the right answer?}
+
+Consider a fixed pool of $M$ remote positions. Let $C_G(T)$ be the fraction visited over $T$ queries by $G$ independent groups of heads, each drawing $b$ positions per query. Write $u_T$ for the probability that one group visits a particular position. Starting with a fresh cycle, we obtain
+\begin{equation}
+ \mathbb{E}[C_G(T)] = 1-(1-u_T)^G,\qquad u_T =
+ \begin{cases}
+ b/M & \text{Static},\\
+ 1-(1-b/M)^T & \text{RandomKV},\\
+ \min(1,Tb/M) & \text{RotateKV}.
+ \end{cases}
+\end{equation}
+Under RandomKV the chance of missing a position is $1-b/M$ at each step, independently. RotateKV covers the pool in $\lceil M/b\rceil$ steps. Across groups, each position escapes all draws with probability $(1-u_T)^G$. This calculation applies to the fixed pool below. The pool grows during ordinary decoding.
+
+\lead{Holding the prompt fixed.} We encode the first 4,079 tokens with RotateKV at budget 32. The question occupies the final 17 positions of the same 4,096-token prompt. All 17 use local attention, and the last $T\in\{1,2,3,5,9,17\}$ also read 32 remote positions each. We fix the pool at 4,016 positions, assign the 90 layer--head pairs to $G$ groups in turn and share the first draw across policies.
+
+\fig{groups}{fig:groups}{\textbf{Temporal coverage on 80 question pairs with four groups.} Left and center, pool coverage and answer visits as a function of the number of question positions with remote access. Right, accuracy differences in percentage points with paired 95\% intervals when all 17 positions have remote access.}
+
+With $T=17$, RotateKV covers 44.14\% of the pool and RandomKV covers 41.96\%. The answer position is visited in 45.00\% and 33.75\% of cases, respectively (Figure~\ref{fig:groups}). Accuracy changes by $-0.42$ points for \ranmodel and $+0.21$ for \rotmodel. Both intervals span zero.
+
+With 90 independent groups, RotateKV reaches the answer in 57.92\% of cases at $T=1$ and 100\% at $T=17$. Accuracy moves from 28.75\% and 28.54\% to 29.17\% for both checkpoints. Coverage counts which positions a query can attend to. It does not measure the attention weight or the influence of a value on the answer.
+
+\chapterpage{TRANSFER AND IMPLICATIONS}{Which tests reveal the difference?}{A short prompt can remain fully visible under sparse attention.}
+
+On five multiple-choice benchmarks~\cite{arc,piqa,hella,mmlu}, we shorten the prefix and window to 32 tokens each. All sparse runs use RotateKV with 32 remote positions per head.
+
+\begin{reporttable}{tab:bench}{\textbf{Accuracy (\%).} D and S denote Dense-CPT and Static-CPT. Rnd and Rot denote the two \seriesname{} checkpoints. Exposure is the fraction (\%) of Base items with a restricted scoring position.}
+\setlength{\tabcolsep}{2pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrrr@{}}
+\toprule
+&\multicolumn{5}{c}{Dense evaluation}&\multicolumn{5}{c}{RotateKV evaluation}&\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Task & Base & D & S & \hcell{Rnd} & \hcell{Rot} & Base & D & S & \hcell{Rnd} & \hcell{Rot} & Exposure\\\midrule
+\tabfile{bench}
+\bottomrule
+\end{tabular*}
+\end{reporttable}
+
+HellaSwag has the highest exposure (Table~\ref{tab:bench}). Under RotateKV, the Random and Rotate checkpoints lead Base by 1.59 and 1.61 points. Both trail Base with dense access. On ARC-Easy, exposure is 4.4\% and Base leads in both settings.
+
+\minor{What the benchmarks measure}
+Exposure measures how often a mask restricts a scoring position. It says little about which words matter. In the paired test (Figure~\ref{fig:pair}), changing one word changes the correct answer. With 32 cyclic reads, both \seriesname{} checkpoints score 31.25\% in four-choice ranking. Neither gets both versions of any pair right.
+
+\minor{Scope and limitations}
+We extend sparse inference studies~\cite{frontier} by varying access during training. Learned indexers~\cite{transfer} can use relevance. Both of our policies sample independently of content. We test one base model and one run per policy on English text. All past states remain addressable. Storage and latency require separate measurements.
+
+\minor{Conclusion}
+Both \seriesname{} checkpoints learn to continue a passage from a changing subset of its history. After 50 million training tokens, we can switch between RandomKV and RotateKV at inference. With 32 remote reads per head, all four combinations reach suffix perplexities of 20.519--20.555 (Table~\ref{tab:matrix}).
+
+\note{Does the answer follow the evidence?}{With 32 cyclic reads, the Random and Rotate checkpoints achieve 1.42\% and 1.50\% Exact Match, compared with 1.75\% each using recent context alone (Table~\ref{tab:answers}). Remote reads help predict the next word in a passage. We find no clear gain in generating the fact that answers a question.}

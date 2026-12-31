@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying GRACE-LM technical report when using this code."
+type: software
+title: "GRACE-LM"
+authors:
+  - family-names: Pang
+    given-names: Jianhui
+preferred-citation:
+  type: report
+  title: "GRACE-LM: Learning to Read a Sparse KV Cache"
+  authors:
+    - family-names: Pang
+      given-names: Jianhui
+  year: 2026
+  month: 12
+  institution:
+    name: PJH Research Reports

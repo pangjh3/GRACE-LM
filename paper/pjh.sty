@@ -1,0 +1,71 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pjh}[2026/12/31 Personal technical reports]
+\RequirePackage[a4paper,left=24mm,right=24mm,top=25mm,bottom=24mm,headheight=29pt,headsep=16pt,footskip=34pt]{geometry}
+\RequirePackage{amsmath,fontspec,unicode-math,xeCJK}
+\setmainfont{SourceSerifPro}[Extension=.otf,UprightFont=*-Regular,ItalicFont=*-RegularIt,BoldFont=*-Semibold,BoldItalicFont=*-SemiboldIt]
+\setsansfont{SourceSansPro}[Extension=.otf,UprightFont=*-Regular,ItalicFont=*-RegularIt,BoldFont=*-Bold,BoldItalicFont=*-BoldIt]
+\newfontfamily\display{SourceSansPro-Semibold.otf}
+\newfontfamily\heavy{SourceSansPro-Black.otf}
+\setmathfont{texgyrepagella-math.otf}[Scale=.96]
+\defaultCJKfontfeatures{}
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolFang-Regular.otf}
+\xeCJKsetup{AutoFallBack=true}
+\setCJKfallbackfamilyfont{\CJKrmdefault}{HaranoAjiMincho-Regular.otf}
+\RequirePackage[table]{xcolor}
+\RequirePackage{tikz,booktabs,tabularx,fancyhdr,caption,xspace,microtype,enumitem}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{body}{HTML}{203344}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{red}{HTML}{AF4326}
+\definecolor{gold}{HTML}{E27644}
+\definecolor{slate}{HTML}{4D6476}
+\definecolor{rule}{HTML}{C3D1D4}
+\definecolor{fog}{HTML}{F1F5F6}
+\definecolor{wash}{HTML}{E0F1ED}
+\definecolor{peach}{HTML}{FCECE2}
+\RequirePackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,bookmarksnumbered=true}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\newcommand{\smfont}{\sffamily\fontsize{9.5}{11.6}\selectfont}
+\newcommand{\tinylabel}{\sffamily\bfseries\fontsize{8.6}{10.4}\selectfont\addfontfeatures{LetterSpace=7}}
+\newcommand{\smalltype}{\fontsize{10}{13.1}\selectfont}
+\newcommand{\badge}[1]{{\tinylabel\color{teal}#1}}
+\newcommand{\markA}{\begin{tikzpicture}[x=1pt,y=1pt,baseline=0]
+\fill[ink] (0,0)--(6,14)--(9.8,14)--(3.8,0)--cycle;
+\fill[teal] (9,10.3)--(10.9,14)--(17,0)--(13.3,0)--cycle;
+\fill[gold] (8.5,2) circle (2);
+\end{tikzpicture}}
+\newcommand{\folio}{\ifnum\value{page}<10 0\fi\thepage}
+\newcommand{\running}{}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rule}\rule{\headwidth}{.5pt}\hss}}
+\fancyhead[L]{\markA\hspace{6pt}\raisebox{2pt}{\tinylabel\color{ink}PJH\hspace{10pt}\color{slate}RESEARCH REPORTS}}
+\fancyhead[R]{\raisebox{2pt}{\tinylabel\color{slate}\running}}
+\fancyfoot[L]{{\smfont\textcolor{teal}{\textbf{\seriesname}}\hspace{9pt}\textcolor{slate}{\shorttitle}}}
+\fancyfoot[R]{{\tinylabel\color{slate}PART I\hspace{7pt}\color{rule}/\hspace{7pt}\color{ink}\folio}}
+\newcommand{\chapterpage}[3]{\clearpage\renewcommand{\running}{#1}\refstepcounter{section}
+\pdfbookmark[1]{#2}{p\thesection}
+{\display\fontsize{24}{27}\selectfont\color{teal}0\thesection\hspace{9pt}\color{ink}#2\par}
+\vspace{1pt}{\sffamily\raggedright\fontsize{13}{16.2}\selectfont\color{slate}#3\par}\vspace{4pt}}
+\newcommand{\minor}[1]{\par\addvspace{9pt}{\display\fontsize{14}{16}\selectfont\color{ink}#1\par}\nopagebreak}
+\newcommand{\lead}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\note}[2]{\par\addvspace{8pt}\begingroup\setlength{\fboxsep}{10pt}
+\colorbox{wash}{\parbox{\dimexpr\linewidth-20pt}{\smfont\fontsize{10.5}{13.6}\selectfont\textcolor{teal}{\textbf{#1}}\enspace #2}}\endgroup\par}
+\newcommand{\narrowline}{\par{\color{rule}\hrule height .5pt}\par}
+\newcommand{\tbl}{\sffamily\fontsize{10.3}{12.7}\selectfont\renewcommand{\arraystretch}{1.27}\setlength{\tabcolsep}{4.5pt}\arrayrulecolor{rule}}
+\newcommand{\hcell}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\brow}{\color{teal}}
+\DeclareCaptionFont{cap}{\smfont\color{slate}}
+\captionsetup{font=cap,labelfont={bf,color=teal},labelsep=quad,singlelinecheck=false,hypcap=false,justification=raggedright,skip=5pt}
+\newcommand{\fig}[3]{\par\addvspace{8pt}\begingroup\setlength{\parskip}{0pt}\centering\input{figs/#1.tex}\par\captionof{figure}{#3}\label{#2}\endgroup\par\addvspace{7pt}}
+\newenvironment{reporttable}[2]{\par\addvspace{8pt}\begin{minipage}{\linewidth}\captionof{table}{#2}\label{#1}\vspace{4pt}\tbl}{\end{minipage}\par\addvspace{6pt}}
+\AtBeginDocument{\color{body}\fontsize{11.1}{14.8}\selectfont}
+\newcommand{\tabfile}[1]{\@@input figs/#1.tex }

@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 390" width="1080" height="390" role="img" aria-labelledby="title desc">
+<title id="title">GRACE-LM · Temporal sparse attention</title>
+<desc id="desc">Four queries, three reads per query, twelve remote positions. Static visits three distinct positions, RandomKV nine in this example, and RotateKV all twelve.</desc>
+<rect width="1080" height="390" rx="18" fill="#f4f8f8"/>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+<text x="38" y="48" font-size="32" font-weight="800" fill="#142c40">GRACE-LM</text>
+<text x="246" y="47" font-size="21" font-weight="400" fill="#45616d">3 remote reads per query   /   12 positions in the pool</text>
+<path d="M38 72H1042 M359 97V317 M712 97V317 M38 336H1042" stroke="#c6d7dc"/>
+<text x="39" y="122" font-size="24" font-weight="700" fill="#142c40">Static</text>
+<text x="39" y="148" font-size="17" font-weight="400" fill="#45616d">Reuse the same subset</text>
+<rect x="39" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="64" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="89" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="114" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="139" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="164" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="189" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="214" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="239" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="264" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="289" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="314" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="39" y="198" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="64" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="89" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="114" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="139" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="164" y="198" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="189" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="214" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="239" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="264" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="289" y="198" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="314" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="39" y="226" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="64" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="89" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="114" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="139" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="164" y="226" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="189" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="214" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="239" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="264" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="289" y="226" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="314" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="39" y="254" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="64" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="89" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="114" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="139" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="164" y="254" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="189" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="214" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="239" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="264" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="289" y="254" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="314" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<text x="39" y="311" font-size="21" font-weight="700" fill="#00766d">3 / 12</text>
+<text x="122" y="310" font-size="17" font-weight="400" fill="#142c40">distinct positions</text>
+<text x="392" y="122" font-size="24" font-weight="700" fill="#142c40">RandomKV</text>
+<text x="392" y="148" font-size="17" font-weight="400" fill="#45616d">Sample independently</text>
+<rect x="392" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="417" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="442" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="467" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="492" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="517" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="542" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="567" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="592" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="617" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="642" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="667" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="392" y="198" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="417" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="442" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="467" y="198" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="492" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="517" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="542" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="567" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="592" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="617" y="198" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="642" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="667" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="392" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="417" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="442" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="467" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="492" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="517" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="542" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="567" y="226" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="592" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="617" y="226" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="642" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="667" y="226" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="392" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="417" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="442" y="254" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="467" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="492" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="517" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="542" y="254" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="567" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="592" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="617" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="642" y="254" width="20" height="21" fill="#b24b2a" rx="2"/>
+<rect x="667" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<text x="392" y="311" font-size="21" font-weight="700" fill="#00766d">9 / 12</text>
+<text x="475" y="310" font-size="17" font-weight="400" fill="#142c40">distinct positions</text>
+<text x="745" y="122" font-size="24" font-weight="700" fill="#142c40">RotateKV</text>
+<text x="745" y="148" font-size="17" font-weight="400" fill="#45616d">Sample without replacement</text>
+<rect x="745" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="770" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="795" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="820" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="845" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="870" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="895" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="920" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="945" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="970" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="995" y="170" width="20" height="21" fill="#142c40" rx="2"/>
+<rect x="1020" y="170" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="745" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="770" y="198" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="795" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="820" y="198" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="845" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="870" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="895" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="920" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="945" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="970" y="198" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="995" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="1020" y="198" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="745" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="770" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="795" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="820" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="845" y="226" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="870" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="895" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="920" y="226" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="945" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="970" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="995" y="226" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="1020" y="226" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="745" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="770" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="795" y="254" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="820" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="845" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="870" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="895" y="254" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="920" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="945" y="254" width="20" height="21" fill="#00766d" rx="2"/>
+<rect x="970" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="995" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<rect x="1020" y="254" width="20" height="21" fill="#dbe5e8" rx="2"/>
+<text x="745" y="311" font-size="21" font-weight="700" fill="#00766d">12 / 12</text>
+<text x="828" y="310" font-size="17" font-weight="400" fill="#142c40">distinct positions</text>
+<rect x="39" y="354" width="16" height="16" fill="#142c40" rx="2"/>
+<text x="65" y="368" font-size="17" font-weight="400" fill="#142c40">First query</text>
+<rect x="269" y="354" width="16" height="16" fill="#00766d" rx="2"/>
+<text x="295" y="368" font-size="17" font-weight="400" fill="#142c40">New position</text>
+<rect x="544" y="354" width="16" height="16" fill="#b24b2a" rx="2"/>
+<text x="570" y="368" font-size="17" font-weight="400" fill="#142c40">Revisit</text>
+<rect x="768" y="354" width="16" height="16" fill="#dbe5e8" rx="2"/>
+<text x="794" y="368" font-size="17" font-weight="400" fill="#142c40">Unread at this query</text>
+</g></svg>

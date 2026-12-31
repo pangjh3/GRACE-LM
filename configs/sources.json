@@ -1,0 +1,14 @@
+{
+  "pdf": [
+    "HuggingFaceFW/finepdfs-edu",
+    "9cfabe2127faca99b3d5c4dc6d1fcb397399ebde",
+    "data/eng_Latn/train/000_00000.parquet",
+    "39d9dd3532e51f7828f762d8b7bd31cc1b3fe8063ae3a3a260169b1fe4ac2dc8"
+  ],
+  "web": [
+    "HuggingFaceFW/fineweb-edu",
+    "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "sample/10BT/000_00000.parquet",
+    "b1ba7b2ce4cb5ea6ef42dca40263eabb85f37700d01693a68e9b30a31d78e871"
+  ]
+}

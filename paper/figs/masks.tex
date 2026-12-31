@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1mm,y=1mm,font=\smfont,every node/.style={inner sep=0pt}]
+\foreach \x/\n/\s in {8/Static/{Reuse the first draw},61/RandomKV/{Redraw independently},114/RotateKV/{Finish a cycle}}{
+\node[anchor=west,font=\display\large] at (\x,45){\n};
+\node[anchor=west,text=slate] at (\x,39){\s};
+\foreach \i in {0,...,3}{
+\foreach \j in {0,...,11}{\fill[rule!65] (\x+3.7*\j,29.5-6.2*\i) rectangle ++(3.1,4.9);}
+}
+\foreach \j in {0,5,10}{\fill[ink] (\x+3.7*\j,29.5) rectangle ++(3.1,4.9);}
+}
+\foreach \i in {1,2,3}{
+\foreach \j in {0,5,10}{\fill[red] (8+3.7*\j,29.5-6.2*\i) rectangle ++(3.1,4.9);}}
+\foreach \i/\j in {1/3,1/9,2/11,2/7,3/2,3/6}{\fill[teal] (61+3.7*\j,29.5-6.2*\i) rectangle ++(3.1,4.9);}
+\foreach \i/\j in {1/0,2/9,3/10}{\fill[red] (61+3.7*\j,29.5-6.2*\i) rectangle ++(3.1,4.9);}
+\foreach \i/\j in {1/1,1/3,1/9,2/4,2/7,2/11,3/2,3/6,3/8}{\fill[teal] (114+3.7*\j,29.5-6.2*\i) rectangle ++(3.1,4.9);}
+\foreach \i in {0,...,3}{\node[text=slate] at (3,32-6.2*\i){\the\numexpr\i+1\relax};}
+\foreach \x/\c/\n in {8/ink/{First draw},45/teal/{New position},88/red/{Revisit},122/rule!65/{Unread at step}}{
+ \fill[\c] (\x,1) rectangle ++(3.4,3.4);
+ \node[anchor=west,text=slate] at (\x+5.5,2.75){\n};}
+\end{tikzpicture}
