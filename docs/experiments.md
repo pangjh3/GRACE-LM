@@ -17,7 +17,7 @@ python -m grace_lm.data sources
 python -m grace_lm.data prepare
 ```
 
-The first two commands use the network. The second resolves two Parquet shards (about 5 GiB combined) in the Hugging Face cache and links them into `local/raw/`. Keep the cache available until preparation finishes. For offline setup, place the model and tokenizer files in `local/base/` and provide `pdf.parquet`, `web.parquet` and `train-v1.1.json` in `local/raw/`. See [shard revisions and checksums](../configs/sources.json) and the [model revision and training settings](../paper/data/train.json).
+The first two commands use the network. The second resolves two Parquet shards (about 5 GiB combined) in the Hugging Face cache and links them into `local/raw/`. Keep the cache available until preparation finishes. For offline setup, place the model and tokenizer files in `local/base/` and provide `pdf.parquet`, `web.parquet` and `train-v1.1.json` in `local/raw/`. See [shard revisions and checksums](../configs/sources.json) and the [model revision and training settings](../configs/train.json).
 
 Preparation replays [crop coordinates](../configs/coordinates.json). Each pair gives the zero-based Parquet row and token offset. Even sample indices use FinePDFs-Edu and odd indices use FineWeb-Edu. The original allocation filtered repeated documents, origins and crop contents. Replaying the stored order avoids dependence on a fresh shuffle. Preparation checks the SHA-256 digests of the three NumPy arrays, the paired prompts and their metadata before installing the output directory. The NumPy arrays use little-endian uint16.
 
@@ -77,10 +77,10 @@ python -m grace_lm.coverage --groups 4
 python -m grace_lm.coverage --groups 4 --model runs/rotate/final
 ```
 
-The first command computes the two left panels of Figure 8 from [80 answer coordinates](../configs/answer_positions.json). The second also scores answers on the original prompts. The first 4,079 positions have fixed encodings. The masks vary only over the final 17 question positions. The pool contains 4,016 eligible positions. The CLI counts question positions starting at one. The corresponding column T in D2.csv starts at zero.
+The first command computes the two left panels of Figure 8 from [80 answer coordinates](../configs/answer_positions.json). The second also scores answers on the original prompts. The first 4,079 positions have fixed encodings. The masks vary only over the final 17 question positions. The pool contains 4,016 eligible positions. The CLI counts question positions starting at one.
 
 ## Reproduction boundaries
 
 This release contains a portable implementation of the central comparisons. It uses PyTorch SDPA with a full visibility mask. The published execution used optimized kernels for evaluation. The reference training loop builds masks synchronously. The Python sampler is for inspecting the distribution. Use the native sampler for experiments. Its exact random stream can depend on the C++ standard library. CUDA kernels, arithmetic and library versions can change a trained checkpoint or a tie between candidates. Reported results come from one run per training policy.
 
-The package includes the published aggregate results and plotting code for the longer A2 texts, the direct evidence masking diagnostic and the five general benchmarks. Their raw-data runners are outside this release. The tested CPU path uses Python 3.12, PyTorch 2.15, Transformers 5.0 and NumPy 2.5. The original data replay used Tokenizers 0.23.2. A full GPU retraining is separate from the offline checks.
+The [technical report](../paper/GRACE-LM-Part-I.pdf) includes results for the longer A2 texts, the direct evidence masking diagnostic and the five general benchmarks. Their raw-data runners are outside this release. The tested CPU path uses Python 3.12, PyTorch 2.15, Transformers 5.0 and NumPy 2.5. The original data replay used Tokenizers 0.23.2. A full GPU retraining is separate from the offline checks.

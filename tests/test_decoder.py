@@ -66,7 +66,7 @@ def test_cached_equals_full(model, policy):
 
 @pytest.mark.parametrize("policy", ["dense", "static", "random", "rotate"])
 def test_resumption_and_export(model, tmp_path, policy):
-    recipe = json.loads(Path("paper/data/train.json").read_text())
+    recipe = json.loads(Path("configs/train.json").read_text())
     recipe["train"].update(updates=2, accumulate=2)
     rows = np.arange(20, 40)[None, :].repeat(4, 0)
     a = Access(policy, 6, 4, 3)

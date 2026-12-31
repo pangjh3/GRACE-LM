@@ -13,6 +13,6 @@ The upstream authors are not responsible for the GRACE-LM experiments.
 
 ## Research materials
 
-The MIT grant applies only to the new code. The report, its source and graphics, the experiment summaries, and data manifests are separate research materials. Cite the report using [CITATION.cff](CITATION.cff).
+The MIT grant applies only to the new code. The technical report, graphics, experiment results and data manifests are separate research materials. Cite the report using [CITATION.cff](CITATION.cff).
 
 No pretrained weights, continued checkpoints, third-party text corpora or per-example predictions are distributed. The setup commands obtain external files from the original providers. Their respective terms apply. See [data sources](docs/experiments.md#inputs).

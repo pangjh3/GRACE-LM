@@ -161,7 +161,7 @@ def main():
     p.add_argument("--stop-after", type=int)
     p.add_argument("--device", default="cuda")
     args = p.parse_args()
-    cfg = json.loads((ROOT / "paper/data/train.json").read_text())
+    cfg = json.loads((ROOT / "configs/train.json").read_text())
     index = json.loads((ROOT / "configs/coordinates.json").read_text())
     check(args.base / "model.safetensors", cfg["base"]["weights_sha256"])
     check(args.base / "tokenizer.json", TOK_SHA)

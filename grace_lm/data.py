@@ -32,7 +32,7 @@ def check(path, expected):
 def download_base(out):
     from huggingface_hub import snapshot_download
 
-    base = json.loads((ROOT / "paper/data/train.json").read_text())["base"]
+    base = json.loads((ROOT / "configs/train.json").read_text())["base"]
     snapshot_download(
         base["id"],
         revision=base["revision"],

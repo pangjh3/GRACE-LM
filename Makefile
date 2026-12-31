@@ -5,7 +5,7 @@ ifeq ($(shell uname),Darwin)
     CPPFLAGS += -isysroot $(SDK) -isystem $(SDK)/usr/include/c++/v1
 endif
 
-.PHONY: native test figures
+.PHONY: native test
 native: build/schedule.so
 
 build/schedule.so: grace_lm/schedule.cpp
@@ -14,6 +14,3 @@ build/schedule.so: grace_lm/schedule.cpp
 
 test: native
 	$(PYTHON) -m pytest -q
-
-figures:
-	cd paper && $(PYTHON) charts.py

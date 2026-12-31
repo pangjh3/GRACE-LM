@@ -2,7 +2,7 @@
 
 **G**enerating with **R**estricted **A**ccess to **C**ontext at **E**ach Step
 
-[Technical report · PDF](paper/GRACE-LM-Part-I.pdf) · [Experiments](docs/experiments.md) · [Results and LaTeX](paper/) · [中文](README.zh-CN.md)
+[Technical report · PDF](paper/GRACE-LM-Part-I.pdf) · [Experiments](docs/experiments.md) · [中文](README.zh-CN.md)
 
 What can a language model learn when each query sees only a small part of the past? GRACE-LM studies **temporal sparse attention**. Each KV head reads a recent window and a fixed number of older positions. A position skipped by one query remains available to later queries.
 
@@ -11,6 +11,10 @@ What can a language model learn when each query sees only a small part of the pa
 Each row is a query. **RandomKV** samples a fresh subset at each query. **RotateKV** draws without replacement within a cycle. The static control reuses the initial subset. The illustration holds the pool fixed. During decoding, positions leaving the recent window join the remote pool.
 
 GRACE-LM builds on the question explored in [AnLLM](https://aclanthology.org/2024.findings-acl.295/) of how to train a model for restricted access. Here, ordinary token positions can supply distant context.
+
+**Collaboration**
+
+I welcome research collaborations on sparse attention, long-context language modeling and fact retrieval. Please contact me at [nlp2ct.pangjh3@gmail.com](mailto:nlp2ct.pangjh3@gmail.com).
 
 ## Results
 
@@ -28,17 +32,9 @@ We continued pretraining SmolLM2-135M on the same **50,003,968 tokens** under fo
 
 **Fact retrieval remains difficult.** Each of 200 questions has two versions that differ in one fact. With only recent context, both dynamic checkpoints reach 1.75% normalized Exact Match. Adding 32 cyclic reads gives no clear improvement. The ranking and generation scores use the same prompts. Three mask seeds repeat the 400 prompts, yielding 1,200 scored responses per checkpoint.
 
-See [Table 2](paper/GRACE-LM-Part-I.pdf#page=5), [Table 4](paper/GRACE-LM-Part-I.pdf#page=7) and the [aggregate scores](paper/data/). Each training condition has one run. These experiments measure attention access and model quality. The reference implementation retains the full KV history and makes no throughput or storage claim.
+See [Table 2](paper/GRACE-LM-Part-I.pdf#page=5) for perplexity and [Table 4](paper/GRACE-LM-Part-I.pdf#page=7) for retrieval. Each training condition has one run. These experiments measure attention access and model quality. The reference implementation retains the full KV history and makes no throughput or storage claim.
 
 ## Quick start
-
-Rebuild the numerical figures and tables directly from the included summaries. This path needs only Python and its standard library.
-
-```bash
-cd paper
-python3 charts.py
-cd ..
-```
 
 ### Installation
 
@@ -85,16 +81,16 @@ python -m grace_lm.evaluate runs/rotate/final --task a1 \
   --policy random --budget 32 --out runs/rotate-on-random.json
 ```
 
-This release includes reference code for training, cached decoding, the main 4,096-token document and retrieval tests, and the fixed-prompt coverage diagnostic. Longer-text, evidence-masking and general benchmark results are supplied as published aggregates. No model weights or raw corpora are bundled.
+This release includes reference code for training, cached decoding, the main 4,096-token document and retrieval tests, and the fixed-prompt coverage diagnostic. The [technical report](paper/GRACE-LM-Part-I.pdf) also covers longer texts, evidence masking and general benchmarks. No model weights or raw corpora are bundled.
 
 ## Repository guide
 
 | Path | Contents |
 |---|---|
 | [grace_lm/](grace_lm/) | Python and C++ schedules, decoder, data preparation, training and metrics |
-| [configs/](configs/) | Corpus revisions, row and crop coordinates, input checksums |
+| [configs/](configs/) | Training settings, corpus revisions, row and crop coordinates, input checksums |
 | [scripts/matrix.sh](scripts/matrix.sh) | Full five-checkpoint comparison for Tables 2 and 4 |
-| [paper/](paper/) | Technical report, LaTeX, editable figures and published scores |
+| [Part I report](paper/GRACE-LM-Part-I.pdf) | Learning to Read a Sparse KV Cache (PDF) |
 | [tests/](tests/) | Offline checks for masks, gradients, resumption, cached decoding and scoring |
 
 ## Citation

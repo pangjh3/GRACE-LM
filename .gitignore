@@ -34,7 +34,5 @@ __pycache__/
 .idea/
 .vscode/
 .ipynb_checkpoints/
-paper/main.pdf
-paper/main.*
-!paper/main.tex
-paper/*.synctex.gz
+/paper/*
+!/paper/GRACE-LM-Part-I.pdf

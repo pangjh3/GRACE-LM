@@ -2,13 +2,17 @@
 
 **G**enerating with **R**estricted **A**ccess to **C**ontext at **E**ach Step
 
-[英文主页](README.md) · [技术报告 PDF](paper/GRACE-LM-Part-I.pdf) · [完整复现说明](docs/experiments.md) · [实验数据](paper/data/)
+[英文主页](README.md) · [技术报告 PDF](paper/GRACE-LM-Part-I.pdf) · [完整复现说明](docs/experiments.md)
 
 每一步只能读取少量历史位置，模型能否通过多次查询逐渐利用更长的上下文？GRACE-LM 延续了 [AnLLM](https://aclanthology.org/2024.findings-acl.295/) 的研究思路，在继续预训练时让模型适应受限的 KV 访问。
 
 ![每行代表一次查询，每次从 12 个远程位置中读取 3 个。](assets/access.svg)
 
 每个 KV 头都能读取最近窗口，再从更早的历史中选择固定数量的位置。**RandomKV** 每次独立抽样，**RotateKV** 在一个周期内无放回抽样，Static 对照则反复读取第一次抽中的位置。当前查询跳过的 KV 仍可供后续查询使用。图中的历史池大小固定，实际推理时离开近期窗口的位置会加入历史池。
+
+**欢迎合作**
+
+如果你也在研究稀疏注意力、长上下文语言建模或事实检索，欢迎与我交流合作。我的邮箱是 [nlp2ct.pangjh3@gmail.com](mailto:nlp2ct.pangjh3@gmail.com)。
 
 ## 核心结果
 
@@ -27,12 +31,6 @@
 - **适用范围**。每种策略仅训练一次。参考实现保留完整历史，通过注意力掩码控制访问范围，实验没有验证显存或延迟收益。
 
 ## 本地运行
-
-只查看已有实验结果时，使用 Python 标准库即可重新生成图表。
-
-```bash
-(cd paper && python3 charts.py)
-```
 
 训练和评测代码需要 Python 3.11 或更高版本及 C++17 编译器。从仓库根目录执行以下命令，在 CPU 上就可以验证采样、缓存解码和断点恢复。
 
@@ -70,7 +68,7 @@ python -m grace_lm.evaluate runs/rotate/final --task a1 \
 
 训练策略可选 `dense`、`static`、`random` 和 `rotate`。每个模型使用单独的输出目录。完整流程、断点恢复和配对统计见[实验指南](docs/experiments.md)。表 2 和表 4 的批量对比入口为 [matrix.sh](scripts/matrix.sh)。
 
-本仓库提供核心实验的参考实现。A2 长文本、直接证据屏蔽和五项通用基准提供汇总结果与绘图代码。模型权重、原始文本和逐条生成结果不随仓库分发。
+本仓库提供核心实验的参考实现。A2 长文本、直接证据屏蔽和五项通用基准的结果见[技术报告](paper/GRACE-LM-Part-I.pdf)。模型权重、原始文本和逐条生成结果不随仓库分发。
 
 ## 引用与许可
 
